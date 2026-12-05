@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh}</style>
+<title>Амархан тест</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Rubik:wght@500;800&display=swap">
+<style>
+/* Layout: neon arcade card; progress bar, question, button arena */
+:root{--bg:#0b0620;--card:#160d38;--ink:#f5f1ff;--cyan:#35f2ff;--pink:#ff3dbb;--lime:#c8ff3d;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at 15% 10%,#4a1478 0,transparent 45%),radial-gradient(circle at 90% 90%,#0a4a73 0,transparent 45%) var(--bg);background-attachment:fixed;color:var(--ink);font:500 16px/1.5 'Rubik',system-ui,sans-serif;padding-block:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:440px;margin:auto;background:var(--card);border:2px solid var(--pink);border-radius:24px;box-shadow:0 0 24px #ff3dbb88,inset 0 0 30px #35f2ff22;padding:22px;text-align:center;overflow:hidden}
+#bar{height:10px;border-radius:9px;background:#ffffff1a;overflow:hidden}#fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--lime));transition:width .4s}
+#n{color:var(--lime);font-weight:800;font-size:.8rem;letter-spacing:.15em;text-transform:uppercase;margin-top:14px}
+h1{font-weight:800;font-size:1.65rem;line-height:1.25;margin:8px 0;text-wrap:balance;animation:pop .4s}
+#say{min-height:3em;margin:0;color:var(--cyan)}
+#arena{position:relative;height:290px}
+button{position:absolute;width:44%;min-height:58px;padding:12px 6px;font:800 1rem 'Rubik',system-ui,sans-serif;color:#12072b;background:var(--cyan);border:0;border-radius:16px;box-shadow:0 6px 0 #12808f,0 0 18px #35f2ff66;cursor:pointer;transition:left .15s,top .15s,transform .15s}
+button:nth-of-type(2n){background:var(--pink);box-shadow:0 6px 0 #94186a,0 0 18px #ff3dbb66}
+button:nth-of-type(3){background:var(--lime);box-shadow:0 6px 0 #6f9414,0 0 18px #c8ff3d66}
+button:active{translate:0 4px}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.big{font-size:130px;line-height:1.35;animation:wob 1s ease-in-out infinite alternate;filter:drop-shadow(0 0 20px var(--pink))}
+.bit{position:fixed;top:-20px;width:9px;height:15px;pointer-events:none;animation:fall 2.8s linear forwards}
+.shake{animation:shake .35s}
+@keyframes pop{from{transform:scale(.85)}}
+@keyframes wob{from{transform:rotate(-10deg)}to{transform:rotate(10deg) scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+</style>
+<main><div id="bar"><div id="fill"></div></div><div id="n"></div><h1 id="q"></h1><p id="say" aria-live="polite"></p><div id="arena"></div></main>
+<script>
+const $=i=>document.getElementById(i);
+let s=0,hits=0,tries=0;
+function btn(text,x,y,fn){const b=document.createElement('button');b.textContent=text;b.style.left=x+'%';b.style.top=y+'px';b.onclick=fn;$('arena').append(b);return b}
+function say(t){$('say').textContent=t;const m=document.querySelector('main');m.classList.remove('shake');if(t){void m.offsetWidth;m.classList.add('shake')}}
+function party(){for(let i=0;i<70;i++){const d=document.createElement('i');d.className='bit';d.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 100% 60%);animation-delay:${Math.random()}s`;document.body.append(d);setTimeout(()=>d.remove(),4000)}}
+function show(q){$('fill').style.width=s/(steps.length-1)*100+'%';const h=$('q');h.style.animation='none';void h.offsetWidth;h.style.animation='';$('q').textContent=q;$('arena').innerHTML='';say('');const total=steps.length-1;$('n').textContent=s<total?`Асуулт ${s+1} / ${total}`:'Дууслаа'}
+function pass(t){say(t);$('arena').innerHTML='';setTimeout(next,1400)}
+function quiz(q,opts,right,ok,bad){return()=>{show(q);opts.forEach((t,i)=>btn(t,i%2?53:3,40+(i>1)*80,()=>i===right?pass(ok):say(bad)))}}
+function next(){s++;steps[s]()}
+const steps=[
+()=>{show('Та ухаантай юу?');const yes=btn('Тийм',3,60,()=>say('Яаж дарчихав аа?'));
+ const no=btn('Үгүй',53,60,()=>{no.disabled=true;say('Үнэнээ хэлсэнд баярлалаа 😄');setTimeout(next,1200)});
+ const run=e=>{e.preventDefault();yes.style.left=Math.random()*55+'%';yes.style.top=Math.random()*220+'px'};yes.onpointerenter=run;yes.onpointerdown=run},
+()=>{show('1 + 1 хэд вэ?');['2','11','3','Мэдэхгүй'].forEach((t,i)=>btn(t,i%2?53:3,40+(i>1)*80,()=>{if(++tries<3)say(['Буруу. Дахиад бод.','Бас л буруу 😏'][tries-1]);else{say('За яахав, зөвд тооцъё.');$('arena').innerHTML='';setTimeout(next,1200)}}))},
+()=>{show('Шар товчийг 5 удаа дар');hits=0;const b=btn('Дар (0/5)',28,90,()=>{hits++;if(hits>=5)return next();b.textContent=`Дар (${hits}/5)`;b.style.left=Math.random()*55+'%';b.style.top=Math.random()*220+'px';b.style.transform=`scale(${1-hits*.12})`})},
+quiz('Аль нь илүү хүнд вэ?',['1 кг төмөр','1 кг хөвөн','Адилхан','Төмөр л дөө'],2,'Хөөх, мэддэг байж!','Кг гэдгийг нь уншаа 😏'),
+quiz('davaagin bodycount hed ve?',['1','2','6','0'],3,'Зөв.','Дахиад бод доо'),
+()=>{show('Энэ товчийг БҮҮ дар');const b=btn('Бүү дар',28,90,()=>{clearTimeout(w);say('Хэлээд байхад! Дахиад 3 секунд хүлээ.');arm()});let w;const arm=()=>{w=setTimeout(()=>{if(b.isConnected)pass('Тэвчээртэй юм байна 👏')},3000)};arm()},
+quiz(' Халиуны Боов Хэдэн см бэ?',['20 см','15 см','10 см','3 см'],3,'Харсан юм уу','Худлаа! Яаж тийм том байхав дээ😏'),
+()=>{show('Сүүлийн асуулт: шагналаа авах уу?');btn('Авъя!',28,90,()=>{say('Ачаалж байна... 99%');$('arena').innerHTML='';setTimeout(()=>say('99%... 98%... 12%... 😐'),1800);setTimeout(next,3800)})},
+()=>{show('ahhahah');say('Май, чиний шагнал:');const f=document.createElement('div');f.textContent='🖕';f.className='big';party();$('arena').append(f);btn('Дахин тоглох',28,210,()=>{s=0;tries=0;steps[0]()})}];
+steps[0]();
+</script>
